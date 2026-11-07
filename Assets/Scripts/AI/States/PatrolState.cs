@@ -13,7 +13,7 @@ public class PatrolState : IEnemyState
     {
         animator = enemy.GetComponent<Animator>();
         agent = enemy.GetComponentInParent<NavMeshAgent>();
-
+        enemy.GetComponent<EnemySound>().StartRoutine();
         animator.SetFloat("Walk" , 3f);
         MoveToRandomPos(enemy);
     }
@@ -28,6 +28,7 @@ public class PatrolState : IEnemyState
     {
         if(CanSeePlayer(enemy))
         {
+            enemy.GetComponent<EnemySound>().PlayDetected();
             enemy.TransitionToState(new ChaseState());
             return;
         }

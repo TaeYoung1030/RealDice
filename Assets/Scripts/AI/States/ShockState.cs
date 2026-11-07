@@ -15,7 +15,7 @@ public class ShockState : IEnemyState
         agent.velocity = Vector3.zero;
 
         enemy.GetComponent<Animator>().SetFloat("Walk", 0f);
-
+        enemy.GetComponent<EnemySound>().PlayHurt();
         enemy.GetComponent<Animator>().SetTrigger("doShock");
         Debug.Log("몬스터 스턴");
     }

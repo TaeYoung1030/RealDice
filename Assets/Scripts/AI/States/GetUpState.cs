@@ -6,6 +6,7 @@ public class GetUpState : IEnemyState
     public void EnterState(EnemyStateManager enemy)
     {
         Timer = 0f;
+        enemy.GetComponent<EnemySound>().PlaySpawn();
     }
 
     public void ExitState(EnemyStateManager enemy)

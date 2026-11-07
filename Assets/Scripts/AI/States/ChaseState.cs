@@ -10,11 +10,13 @@ public class ChaseState : IEnemyState
         enemy.GetComponent<Animator>().SetFloat("Walk", 6f);
         agent = enemy.GetComponent<NavMeshAgent>();
         Debug.Log("플레이어를 쫓기 시작합니다");
+        SoundManager.Instance.StartChaseBgm();
+        enemy.GetComponent<EnemySound>().StopRoutine();
     }
 
     public void ExitState(EnemyStateManager enemy)
     {
-        
+ 
     }
 
     public void UpdateState(EnemyStateManager enemy)

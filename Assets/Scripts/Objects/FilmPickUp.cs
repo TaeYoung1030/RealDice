@@ -10,6 +10,7 @@ public class FilmPickUp : MonoBehaviour, ActivityInterface
     public void OnActivity()
     {
         PlayerInventory.Instance.AddFilm(amount);
+        SoundManager.Instance?.PlayItemPickUp();
         Destroy(gameObject);
     }
 

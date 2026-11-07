@@ -5,7 +5,7 @@ public class ItemPickUp : MonoBehaviour, ActivityInterface
     [Header("itemPickUp")]
     [SerializeField] ItemData myItem;
     public KeyCode key => KeyCode.G;
-    public string actionText => "카메라 줍기";
+    public string actionText => myItem.description;
 
     public void OnActivity()
     {
@@ -14,6 +14,7 @@ public class ItemPickUp : MonoBehaviour, ActivityInterface
         if(isPickedUp)
         {
             //?? ????? ??? ?????? ??? ?? ??? ??
+            SoundManager.Instance.PlayItemPickUp();
             if(myItem.itemType == ItemType.Camera)
                 PlayerInventory.Instance.AcquireCamera();
             Destroy(gameObject);

@@ -8,7 +8,7 @@ public class IdleState : IEnemyState
     public void EnterState(EnemyStateManager enemy)
     {
         animator = enemy.GetComponent<Animator>();
-
+        enemy.GetComponent<EnemySound>().StartRoutine();
         animator.SetFloat("Walk", 0f);
         Timer = 0f;
     }

@@ -15,7 +15,9 @@ public class DeathState : IEnemyState
 
         Collider coll = enemy.GetComponent<Collider>();
         if( coll != null )  coll.enabled = false;
-
+        enemy.GetComponent<EnemySound>().PlayDeath();
+        enemy.GetComponent<EnemySound>().StopRoutine();
+        SoundManager.Instance?.StopChaseBgm();
         enemy.GetComponent<Animator>().SetTrigger("Death");
         enemy.Die();
 

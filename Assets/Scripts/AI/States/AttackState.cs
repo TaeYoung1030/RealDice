@@ -17,14 +17,15 @@ public class AttackState : IEnemyState
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
         enemy.GetComponent<Animator>().SetFloat("Walk", 0f);
-
+        enemy.GetComponent<EnemySound>().PlayAttack();
+        SoundManager.Instance?.StopChaseBgm();
         enemy.GetComponent<Animator>().SetTrigger("Attack");
 
         if(enemy.deathCamera != null)
         {
             enemy.deathCamera.SetActive(true);
         }
-
+        enemy.GetComponent<EnemySound>().StopRoutine();
         hasCaughtPlayer = false;
 
     }

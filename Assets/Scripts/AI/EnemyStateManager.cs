@@ -1,11 +1,10 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
 public class EnemyStateManager : MonoBehaviour
 {
-    public event Action MonsterDie;
-    public event Action PlayerFail;
 
     [SerializeField] GameObject monster;
     [Range(0, 360)]
@@ -33,6 +32,14 @@ public class EnemyStateManager : MonoBehaviour
     public Transform player;
 
     public IEnemyState currentState;
+
+    public event Action MonsterDie;
+    public event Action PlayerFail;
+
+    public event Action<int, int> FlashProgressChanged;
+
+    public int RequiredFlashHits => maxFlashHit;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -65,9 +72,15 @@ public class EnemyStateManager : MonoBehaviour
 
     public void Die()
     {
+        StartCoroutine(DieRoutine());
+    }
+
+    private IEnumerator DieRoutine()
+    {
+        yield return new WaitForSeconds(3.9f);
+
         MonsterDie?.Invoke();
-        Destroy(gameObject, 3.9f);
-        
+        Destroy(gameObject);
     }
 
     public void FailM()
@@ -80,8 +93,18 @@ public class EnemyStateManager : MonoBehaviour
     {
         // if(currentState is DeathState || currentState is ShockState) return;
         //추후 매개변수로 몇 번째 필름을 사용한 촬영인지 연결 -> 일정 횟수 촬영성공시 몬스터 죽음
+        if (currentState is DeathState)
+            return;
 
         currentFlashHit -= damage;
+        currentFlashHit = Mathf.Max(currentFlashHit, 0);
+
+        int successCount = maxFlashHit - currentFlashHit;
+
+        // 첫 번째 int: 성공한 촬영 수
+        // 두 번째 int: 필요한 전체 촬영 수
+        FlashProgressChanged?.Invoke(successCount, maxFlashHit);
+
         Debug.Log($"찰칵! 몬스터 체력: {currentFlashHit} / {maxFlashHit}");
         if(currentFlashHit <= 0)
         {

@@ -11,6 +11,10 @@ public class RollDice : MonoBehaviour,ActivityInterface
 
     [SerializeField] Transform[] diceSurface;
 
+    [SerializeField] AudioClip diceSound;
+
+    private AudioSource audioSource;
+
     Rigidbody rb;
     Vector3 currentPosition;
     bool isRolling = false;
@@ -22,6 +26,8 @@ public class RollDice : MonoBehaviour,ActivityInterface
         currentPosition = transform.position;
 
         rb.isKinematic = true;
+
+        audioSource = GetComponent<AudioSource>();
 
     }
     public KeyCode key => KeyCode.Mouse0;
@@ -37,7 +43,8 @@ public class RollDice : MonoBehaviour,ActivityInterface
     public void Roll()
     {
         //주사위가 돌아가는 동작 구현
-        
+        if(audioSource != null && diceSound != null) audioSource.PlayOneShot(diceSound);
+
         rb.isKinematic = false;
 
         transform.position = currentPosition;

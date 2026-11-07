@@ -15,6 +15,10 @@ public class MonMission1 : MonoBehaviour,Missions
     [SerializeField] MissionItemSpawner itemSpawner;
     [SerializeField] PlayerRespawn playerRespawn;
 
+    [Header("미션 성공/실패 UI")]
+    [SerializeField] string passText = "미션을 클리어했습니다";
+    [SerializeField] string failText = "괴물에게 잡혔습니다! 미션을 다시 시작합니다";
+
     private EnemyStateManager spawnedMonster;
 
     //public static MonMission1 Instance;
@@ -38,9 +42,19 @@ public class MonMission1 : MonoBehaviour,Missions
     public void EndMission()
     {
         Debug.Log("미션1 클리어");
+        SoundManager.Instance?.StopChaseBgm();
         itemSpawner.ClearItems();
         //UIManager에서 hideUI만들어서 UI 숨기기 
         //보드게임 주사위 굴리는 원래 상태로 돌아가기
+
+        PlayerInventory.Instance.ResetMissionInventory();
+        UIManager.Instance.HideMissionUI();
+
+        UIManager.Instance.PassUI(passText, FinishMission);
+        UIManager.Instance.HidePhotoProgress();
+    }
+    private void FinishMission()
+    {
         GameManager.instance.SetState(GameState.TurnEnd);
         GameManager.instance.CompleteMission();
         GameManager.instance.ClearActiveMission();
@@ -48,8 +62,11 @@ public class MonMission1 : MonoBehaviour,Missions
 
     public void FailMission()
     {
+
+        UnsubscribeMonster();
         //오브젝트 초기화 및 ui초기화
         UIManager.Instance.HideMissionUI();
+        SoundManager.Instance?.StopChaseBgm();
 
         PlayerInventory.Instance.ResetMissionInventory();
         playerRespawn.Respawn();
@@ -58,18 +75,46 @@ public class MonMission1 : MonoBehaviour,Missions
 
         itemSpawner.ResetItems();
 
+        UIManager.Instance.FailUI(failText, RestartMission);
+        UIManager.Instance.HidePhotoProgress();
+
+    }
+
+    private void UnsubscribeMonster()
+    {
+        if (spawnedMonster == null)
+            return;
+
+        spawnedMonster.MonsterDie -= EndMission;
+        spawnedMonster.PlayerFail -= GameManager.instance.OnPlayerFail;
+
+        spawnedMonster.FlashProgressChanged
+            -= OnFlashProgressChanged;
+    }
+
+    private void RestartMission()
+    {
         UIManager.Instance.ShowUI(Mission1_image, Mission1_text);
         SpawnMonster();
-
     }
 
     private void SpawnMonster()
     {
         spawnedMonster = Instantiate(esm, spawnPoint.position, spawnPoint.rotation);
-
+        //이벤트 구독하기
         spawnedMonster.MonsterDie += EndMission;
         spawnedMonster.PlayerFail += GameManager.instance.OnPlayerFail;
+        spawnedMonster.FlashProgressChanged += OnFlashProgressChanged;
+
+        UIManager.Instance.ShowPhotoProgress(
+        spawnedMonster.RequiredFlashHits);
     }
 
+    private void OnFlashProgressChanged(
+    int successCount,
+    int requiredCount)
+    {
+        UIManager.Instance.UpdatePhotoProgress(successCount);
+    }
     //mission 마무리 후 Destroy로 list에서 삭제시키기
 }

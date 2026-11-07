@@ -105,6 +105,7 @@ public class PlayerInventory : MonoBehaviour
             instItem[slotIndex].transform.localPosition = Vector3.zero;
             instItem[slotIndex].transform.localRotation = Quaternion.identity;
 
+            DisableHeldItemInteraction(instItem[slotIndex]);
             //instItem[slotIndex].transform.SetParent(handPosition);
 
         }
@@ -119,6 +120,27 @@ public class PlayerInventory : MonoBehaviour
         }
         currentIndex = slotIndex;
         Debug.Log($"{itemEquip.itemName} 장착완료");
+    }
+
+    private void DisableHeldItemInteraction(GameObject heldItem)
+    {
+        // 손에 들고 있는 카메라가 다시 줍기 아이템으로 인식되지 않게 함
+        ItemPickUp[] pickups =
+            heldItem.GetComponentsInChildren<ItemPickUp>(true);
+
+        foreach (ItemPickUp pickup in pickups)
+        {
+            pickup.enabled = false;
+        }
+
+        // 손에 든 카메라의 콜라이더가 플레이어 Raycast를 막지 않게 함
+        Collider[] colliders =
+            heldItem.GetComponentsInChildren<Collider>(true);
+
+        foreach (Collider collider in colliders)
+        {
+            collider.enabled = false;
+        }
     }
 
     public void ResetMissionInventory()
