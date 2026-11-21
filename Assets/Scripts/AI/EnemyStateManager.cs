@@ -40,6 +40,8 @@ public class EnemyStateManager : MonoBehaviour
 
     public int RequiredFlashHits => maxFlashHit;
 
+    public bool IsDead => currentState is DeathState;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

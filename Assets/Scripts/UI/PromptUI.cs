@@ -3,21 +3,39 @@ using UnityEngine;
 
 public class PromptUI : MonoBehaviour
 {
-    [SerializeField] GameObject promptPanel;
-    [SerializeField] TextMeshProUGUI promptText;
+    [SerializeField] private CanvasGroup promptGroup;
+    [SerializeField] private TextMeshProUGUI promptText;
 
-    public void Show(KeyCode key, string actinoText)
+    private bool hasPrompt;
+    private KeyCode lastKey;
+    private string lastActionText;
+
+    private void Awake()
     {
-        promptPanel.SetActive(true);
-        promptText.text = $"[{GetKeyName(key)}] {actinoText}";
+        promptGroup.alpha = 0f;
+    }
+
+    public void Show(KeyCode key, string actionText)
+    {
+        if (!hasPrompt || lastKey != key || lastActionText != actionText)
+        {
+            promptText.text = $"[{GetKeyName(key)}] {actionText}";
+            lastKey = key;
+            lastActionText = actionText;
+            hasPrompt = true;
+        }
+
+        if (promptGroup.alpha != 1f)
+            promptGroup.alpha = 1f;
     }
 
     public void Hide()
     {
-        promptPanel.SetActive(false);
+        if (promptGroup.alpha != 0f)
+            promptGroup.alpha = 0f;
     }
 
-    private string GetKeyName(KeyCode key)
+    private static string GetKeyName(KeyCode key)
     {
         if (key == KeyCode.Mouse0)
             return "ÁÂÅ¬¸¯";

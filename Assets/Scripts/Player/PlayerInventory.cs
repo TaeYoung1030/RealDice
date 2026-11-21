@@ -26,6 +26,8 @@ public class PlayerInventory : MonoBehaviour
 
     public event Action<int, ItemData> SlotUpdate;
 
+    public event Action FilmUsed;
+
     private void Awake()
     {
         Instance = this;
@@ -45,6 +47,8 @@ public class PlayerInventory : MonoBehaviour
 
         FilmCount--;
         FilmChanged?.Invoke(FilmCount);
+        FilmUsed?.Invoke();
+
         return true;
     }
     //이 함수 기능 다시 확인해보기

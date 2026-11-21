@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using System.Collections;
 
 public class MonMission1 : MonoBehaviour,Missions
 {
@@ -21,6 +22,10 @@ public class MonMission1 : MonoBehaviour,Missions
 
     private EnemyStateManager spawnedMonster;
 
+    private int usedFilmCount;
+    private Coroutine refillRoutine;
+    private bool missionCompleted;
+
     //public static MonMission1 Instance;
 
     //public event Action<String> Changed;
@@ -31,6 +36,13 @@ public class MonMission1 : MonoBehaviour,Missions
     }
     public void StartMission()
    {
+        missionCompleted = false;
+        usedFilmCount = 0;
+
+        PlayerInventory.Instance.FilmUsed -= OnFilmUsed;
+        PlayerInventory.Instance.FilmUsed += OnFilmUsed;
+        //중복 구독 방지
+
         UIManager.Instance.ShowUI(Mission1_image, Mission1_text);
         itemSpawner.SpawnItems();
 
@@ -38,9 +50,58 @@ public class MonMission1 : MonoBehaviour,Missions
         
         Debug.Log("미션1 진행중");
    }
+    //필름 사용 처리
+    private void OnFilmUsed()
+    {
+        if (missionCompleted)
+            return;
+
+        usedFilmCount++;
+
+        if (usedFilmCount >= itemSpawner.FilmBatchSize &&
+            refillRoutine == null)
+        {
+            refillRoutine = StartCoroutine(
+                CheckFilmRefillRoutine());
+        }
+    }
+
+    private IEnumerator CheckFilmRefillRoutine()
+    {
+        // TryUseFilm 이후 같은 프레임에서
+        // 카메라 명중 판정과 TakeFlash가 실행될 때까지 기다린다.
+        yield return null;
+
+        refillRoutine = null;
+
+        if (missionCompleted)
+            yield break;
+
+        if (spawnedMonster == null)
+            yield break;
+
+        // 다섯 번째 사진으로 몬스터를 죽였다면 생성하지 않는다.
+        if (spawnedMonster.IsDead)
+            yield break;
+
+        usedFilmCount = 0;
+        itemSpawner.SpawnFilmsOnly();
+
+        Debug.Log("필름을 모두 사용했지만 몬스터가 살아 있어 필름이 다시 생성됩니다.");
+    }
 
     public void EndMission()
     {
+        missionCompleted = true;
+
+        PlayerInventory.Instance.FilmUsed -= OnFilmUsed;
+
+        if (refillRoutine != null)
+        {
+            StopCoroutine(refillRoutine);
+            refillRoutine = null;
+        }
+
         Debug.Log("미션1 클리어");
         SoundManager.Instance?.StopChaseBgm();
         itemSpawner.ClearItems();
@@ -62,6 +123,13 @@ public class MonMission1 : MonoBehaviour,Missions
 
     public void FailMission()
     {
+        usedFilmCount = 0;
+
+        if (refillRoutine != null)
+        {
+            StopCoroutine(refillRoutine);
+            refillRoutine = null;
+        }
 
         UnsubscribeMonster();
         //오브젝트 초기화 및 ui초기화
@@ -116,5 +184,12 @@ public class MonMission1 : MonoBehaviour,Missions
     {
         UIManager.Instance.UpdatePhotoProgress(successCount);
     }
-    //mission 마무리 후 Destroy로 list에서 삭제시키기
+
+    private void OnDestroy()
+    {
+        if (PlayerInventory.Instance != null)
+        {
+            PlayerInventory.Instance.FilmUsed -= OnFilmUsed;
+        }
+    }
 }

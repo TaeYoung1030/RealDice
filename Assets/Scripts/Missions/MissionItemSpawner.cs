@@ -13,12 +13,20 @@ public class MissionItemSpawner : MonoBehaviour
 
     private readonly List<GameObject> spawnedItems = new();
 
+    public int FilmBatchSize => filmSpawnPoints != null ? filmSpawnPoints.Length : 0;
+
     public void SpawnItems()
     {
         //카메라 1개와 필름 여러개 생성
         SpawnItem(cameraPrefab, cameraSpawnPoint);
 
-        foreach(Transform point in filmSpawnPoints)
+        SpawnFilmsOnly();
+    }
+
+    public void SpawnFilmsOnly()
+    {
+        spawnedItems.RemoveAll(item => item == null);
+        foreach (Transform point in filmSpawnPoints)
         {
             SpawnItem(filmPrefab, point);
         }
